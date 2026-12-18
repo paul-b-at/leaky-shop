@@ -1,0 +1,46 @@
+import type { AddressInfo } from "node:net";
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createApp } from "../../src/app.ts";
+
+process.env.ADMIN_TOKEN = "test-admin-token";
+
+async function withServer(fn: (base: string) => Promise<void>): Promise<void> {
+  const server = createApp().listen(0, "127.0.0.1");
+  await new Promise<void>((resolve) => server.once("listening", () => resolve()));
+  const { port } = server.address() as AddressInfo;
+  try {
+    await fn(`http://127.0.0.1:${port}`);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}
+
+test("rejects requests without a token (401)", async () => {
+  await withServer(async (base) => {
+    const res = await fetch(`${base}/api/admin/users`);
+    assert.equal(res.status, 401);
+    assert.deepEqual(await res.json(), { error: "authentication required" });
+  });
+});
+
+test("rejects a wrong token (403)", async () => {
+  await withServer(async (base) => {
+    const res = await fetch(`${base}/api/admin/users`, {
+      headers: { Authorization: "Bearer wrong-token" },
+    });
+    assert.equal(res.status, 403);
+    assert.deepEqual(await res.json(), { error: "forbidden" });
+  });
+});
+
+test("accepts the admin token (200)", async () => {
+  await withServer(async (base) => {
+    const res = await fetch(`${base}/api/admin/users`, {
+      headers: { Authorization: "Bearer test-admin-token" },
+    });
+    assert.equal(res.status, 200);
+    const body: unknown = await res.json();
+    assert.ok(Array.isArray(body));
+  });
+});
