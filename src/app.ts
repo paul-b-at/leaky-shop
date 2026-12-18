@@ -2,7 +2,6 @@ import express from "express";
 import cors from "cors";
 import { productsRouter } from "./routes/products.ts";
 import { adminRouter } from "./routes/admin.ts";
-import { accountRouter } from "./routes/account.ts";
 
 export function createApp() {
   const app = express();
@@ -14,7 +13,6 @@ export function createApp() {
   });
 
   app.use(productsRouter);
-  app.use(accountRouter);
   app.use(adminRouter);
   return app;
 }
