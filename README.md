@@ -1,6 +1,6 @@
 # leaky-shop
 
-**Intentionally vulnerable.** This is a tiny shop API built as the demo target for [patchproof](../patchproof), an agent that finds security flaws, fixes them, proves each fix with tests, and opens a pull request.
+**Intentionally vulnerable.** This is a tiny shop API built as the demo target for [patchproof](https://github.com/paul-b-at/patchproof), an agent that finds security flaws, fixes them, proves each fix with tests, and opens a pull request.
 
 Do not deploy it. The API key in `src/config.ts` is fake and uses a made-up prefix.
 
