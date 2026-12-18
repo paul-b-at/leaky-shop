@@ -7,7 +7,7 @@ export const productsRouter = Router();
 productsRouter.get("/api/products", (req, res) => {
   const search = String(req.query.search ?? "");
   const rows = db
-    .prepare(`SELECT id, name, price FROM products WHERE hidden = 0 AND name LIKE '%${search}%' ORDER BY id`)
-    .all();
+    .prepare("SELECT id, name, price FROM products WHERE hidden = 0 AND name LIKE ? ORDER BY id")
+    .all(`%${search}%`);
   res.json(rows);
 });
